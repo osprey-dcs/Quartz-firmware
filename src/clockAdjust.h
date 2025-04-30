@@ -29,11 +29,11 @@
 #ifndef _CLOCK_ADJUST_H_
 #define _CLOCK_ADJUST_H_
 
-void clockAdjustInit(void);
-void clockAdjustCrank(void);
+void clockAdjustScan(void);
 uint32_t clockAdjustFetchSysmon(int index);
-int clockAdjustIsLocked(void);
-void clockAdjustSet(int dacValue);
+void clockAdjustSetDAC(int dacValue);
+int clockAdjustGetDAC(void);
+int clockAdjustGetPPStoggle(void);
 void clockAdjustShow(void);
 
 #endif /* _CLOCK_ADJUST_H_ */

@@ -35,6 +35,9 @@
 #define CSR_MPS_OUTPUT_SEL_MASK         0x07
 #define CSR_MPS_REG_SEL_MASK            0x0F00
 #define CSR_MPS_REG_SEL_SHIFT           8
+#define CSR_MPS_INVERT_MASK             0x0FF0000
+#define CSR_MPS_INVERT_SHIFT            16
+#define CSR_MPS_WRITE_INVERT            0x1000000
 # define CSR_REG_HIHI_BITMAP            0x0000
 # define CSR_REG_HI_BITMAP              0x0100
 # define CSR_REG_LO_BITMAP              0x0200
@@ -49,6 +52,7 @@
 # define CSR_REG_FIRST_FAULT_SECONDS    0x0B00
 # define CSR_REG_FIRST_FAULT_TICKS      0x0C00
 # define CSR_REG_STATUS                 0x0D00
+# define CSR_REG_INVERT_INPUTS          0x0E00
 
 #define STATUS_REG_TRIPPED  0x1
 #define STATUS_REG_FAULTED  0x2
@@ -149,6 +153,13 @@ mpsLocalSetDiscreteGoodState(int outputIndex, uint32_t goodState)
     setReg(CSR_REG_DISCRETE_GOOD_STATE, outputIndex, goodState);
 }
 
+void
+mpsLocalSetInvertedInputs(uint32_t map)
+{
+    CSR_WRITE(CSR_MPS_WRITE_INVERT |
+                         ((map << CSR_MPS_INVERT_SHIFT) & CSR_MPS_INVERT_MASK));
+}
+
 uint32_t
 mpsLocalGetLOLObitmap(int outputIndex)
 {
@@ -183,6 +194,12 @@ uint32_t
 mpsLocalGetDiscreteGoodState(int outputIndex)
 {
     return getReg(CSR_REG_DISCRETE_GOOD_STATE, outputIndex);
+}
+
+uint32_t
+mpsLocalGetInvertedInputs(void)
+{
+    return (CSR_READ() & CSR_MPS_INVERT_MASK) >> CSR_MPS_INVERT_SHIFT;
 }
 
 uint32_t

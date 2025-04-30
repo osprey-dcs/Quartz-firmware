@@ -1,10 +1,14 @@
-MMI = ../../../NASA_ACQ.runs/impl_1/NASA_ACQ.mmi
-BIT = ../../../NASA_ACQ.runs/impl_1/NASA_ACQ.bit
-ELF_0 = ../Release/NASA_ACQ.elf
-IMAGE = quartzV1.bit
+MMI_V1 = ../../../NASA_ACQ_Q1.runs/impl_1/NASA_ACQ.mmi
+BIT_V1 = ../../../NASA_ACQ_Q1.runs/impl_1/NASA_ACQ.bit
+IMAGE_V1 = quartzV1.bit
+MMI_V2 = ../../../NASA_ACQ_Q2.runs/impl_1/NASA_ACQ.mmi
+BIT_V2 = ../../../NASA_ACQ_Q2.runs/impl_1/NASA_ACQ.bit
+IMAGE_V2 = quartzV2.bit
+
+ELF = ../Release/NASA_ACQ.elf
 
 .PHONY: srCheck elfCheck
-all: srcCheck elfCheck $(IMAGE)
+all: srcCheck elfCheck $(IMAGE_V1) $(IMAGE_V2)
 
 srcCheck:
 	cd ../src ; make
@@ -12,14 +16,24 @@ srcCheck:
 elfCheck:
 	cd ../Release ; make all
 
-$(IMAGE): $(MMI) $(BIT) $(ELF_0) $(ELF_1)
+$(IMAGE_V1): $(MMI_V1) $(BIT_V1) $(ELF)
 	updatemem -force \
-              -out "$(IMAGE)" \
-              -meminfo "$(MMI)" \
-              -bit "$(BIT)" \
+              -out "$(IMAGE_V1)" \
+              -meminfo "$(MMI_V1)" \
+              -bit "$(BIT_V1)" \
               -proc bd_i/microblaze_0 \
-              -data "$(ELF_0)"
+              -data "$(ELF)"
+
+$(IMAGE_V2): $(MMI_V2) $(BIT_V2) $(ELF)
+	updatemem -force \
+              -out "$(IMAGE_V2)" \
+              -meminfo "$(MMI_V2)" \
+              -bit "$(BIT_V2)" \
+              -proc bd_i/microblaze_0 \
+              -data "$(ELF)"
 
 clean:
-	rm -f "$(IMAGE)" chk.bit vitis_pid*.str *.jou *.log eeprom*.bin
+	rm -f vitis_pid*.str *.jou *.log chk*.bin
 
+realclean: clean
+	rm -f "$(IMAGE_V1)" "$(IMAGE_V2)"

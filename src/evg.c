@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2023 Osprey DCS
+ * Copyright (c) 2025 Osprey DCS
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -26,26 +26,19 @@
  * Event generator time source (NTP client)
  */
 #include <stdio.h>
+#include <ospreyEVG.h>
 #include <ospreyUDP.h>
 #include "evg.h"
 #include "gpio.h"
 #include "systemParameters.h"
 #include "util.h"
 
-#define CSR_R_PPS_TOGGLE        0x80000000
-#define CSR_R_EVG_ACTIVE        0x4
-#define CSR_R_SECONDS_VALID     0x2
-#define CSR_R_PPS_VALID         0x1
-
-#define PPS_CSR_PMOD_COS        0x200
-#define PPS_CSR_QUARTZ_COS      0x100
-#define PPS_CSR_USE_PMOD        0x8
-#define PPS_CSR_PMOD_VALID      0x4
-#define PPS_CSR_QUARTZ_VALID    0x2
-#define PPS_CSR_USE_QUARTZ      0x1
-
-#define ACQ_CSR_W_SEND_EVENT    0x100
+#define ACQ_CSR_RW_IS_EVG       0x80000000   /* Persistent once set */
 #define ACQ_CSR_RW_ENABLE       0x1
+
+#define EVG_LOCAL_PPS_W_ENABLE  0x1
+#define EVG_LOCAL_PPS_W_DISABLE 0x2
+#define EVG_LOCAL_PPS_R_ENABLED 0x1
 
 #define STARTUP_PAUSE (4 * 1000000)
 
@@ -186,35 +179,48 @@ evgInit(void)
     if (endpoint == NULL) {
         printf("CRITICAL WARNING -- CAN'T CREATE NTP CLIENT!\n");
     }
+    ospreyEVGInit(XPAR_OSPREYEVG_S_AXI_BASEADDR);
 
     /*
      * Indicate that this is an EVG node
      */
-    GPIO_WRITE(GPIO_IDX_EVG_CSR, 0);
+    GPIO_WRITE(GPIO_IDX_EVG_ACQ_CSR, ACQ_CSR_RW_IS_EVG);
 
     /*
      * Report missing HW PPS marker
      */
     then = microsecondsSinceBoot();
     for (;;) {
-        if (GPIO_READ(GPIO_IDX_EVG_CSR) & CSR_R_PPS_VALID) break;
+        if (ospreyEVGStatus() & OSPREY_EVG_STATUS_PPS_VALID) break;
         if ((microsecondsSinceBoot() - then) > 4000000) {
             printf("CRITICAL WARNING -- NO HARDWARE PPS.\n");
             break;
         }
     }
+
+    /*
+     * The hardware triggers are edge-triggered so ensure that
+     * all nodes are stopped on event generator startup.
+     */
+    ospreyEVGSendSoftwareEvent(CFG_EVR_ACQ_STOP_CODE);
+
+    /*
+     * Send acquisition start/stop events on acquisition enable/disable changes.
+     * The firmware drives the hardware trigger index 3
+     * with the acquisition control status.
+     */
+    ospreyEVGSetHwTriggerEvent((3 << 1) | 0, CFG_EVR_ACQ_START_CODE);
+    ospreyEVGSetHwTriggerEvent((3 << 1) | 1, CFG_EVR_ACQ_STOP_CODE);
 }
 
+/*
+ * Can't just use EVG software event since we require synchronization with
+ * acquisition clock to avoid race conditions on enable/disable transitions.
+ */
 void
 evgAcqControl(int enable)
 {
     GPIO_WRITE(GPIO_IDX_EVG_ACQ_CSR, enable ?  ACQ_CSR_RW_ENABLE : 0);
-}
-
-void
-evgSendEvent(int eventCode)
-{
-    GPIO_WRITE(GPIO_IDX_EVG_ACQ_CSR, ACQ_CSR_W_SEND_EVENT | eventCode);
 }
 
 void
@@ -226,23 +232,19 @@ evgResync(void)
 int
 evgStatus(void)
 {
-    return (evgState << 16) | (GPIO_READ(GPIO_IDX_EVG_CSR) & 0xFFFF);
+    return (evgState << 24) | (ospreyEVGStatus() & 0xFFFFFF);
 }
 
 void
 evgCrank(void)
 {
-    uint32_t csr = GPIO_READ(GPIO_IDX_EVG_CSR);
     enum evgState oldState = evgState;
-    static uint32_t csrOld;
-    static uint32_t then;
-    static int beenHere, subsequentPPScheck, reportedMissingPPS;
+    uint32_t status;
+    static uint32_t oldStatus, then;
+    static int subsequentPPScheck, reportedMissingPPS;
 
     if (endpoint == NULL) return;
-    if (!beenHere) {
-        csrOld = csr;
-        beenHere = 1;
-    }
+    status = ospreyEVGStatus();
     switch (evgState) {
     case evgStart:
         // Issue an an initial query to get the ARP out of the way
@@ -265,8 +267,8 @@ evgCrank(void)
         break;
 
     case evgAwaitPPS:
-        if ((csr & CSR_R_PPS_VALID)
-         && (((csr ^ csrOld) & CSR_R_PPS_TOGGLE) != 0)) {
+        if (((status & OSPREY_EVG_STATUS_PPS_VALID) != 0)
+         && (((status ^ oldStatus) & OSPREY_EVG_STATUS_PPS_TOGGLE) != 0)) {
             subsequentPPScheck = 1;
             if (reportedMissingPPS) {
                 printf("PPS present, continuing with synchronization.\n");
@@ -284,14 +286,14 @@ evgCrank(void)
                 printf("Warning -- invalid PPS.\n");
             }
             if ((reportedMissingPPS % 60) == 0) {
-                printf("Still no PPS (%08X).\n", csr);
+                printf("Still no PPS (%08X).\n", status);
             }
         }
         break;
 
     case evgAwaitNTP:
         if (evgTime.posixSeconds) {
-            GPIO_WRITE(GPIO_IDX_EVG_CSR, evgTime.posixSeconds);
+            ospreyEVGSetSeconds(evgTime.posixSeconds);
             printf("Time %u:%u after %u us\n", evgTime.posixSeconds,
                                                evgTime.fraction,
                                                microsecondsSinceBoot()-then);
@@ -316,14 +318,28 @@ evgCrank(void)
         break;
 
     case evgSynced:
-        if ((csr & CSR_R_SECONDS_VALID) == 0) {
+        if ((status & OSPREY_EVG_STATUS_TIME_VALID) == 0) {
             printf("Warning -- Lost PPS\n");
             evgState = evgBeginResync;
         }
         break;
     }
-    csrOld = csr;
+    oldStatus = status;
     if ((debugFlags & DEBUGFLAG_EVG) && (evgState != oldState)) {
         printf("EVG State %d\n", evgState);
     }
+}
+
+int
+evgIsFakePPSenabled(void)
+{
+    return (GPIO_READ(GPIO_IDX_EVG_LOCAL_PPS_CSR) & EVG_LOCAL_PPS_R_ENABLED)
+                                                                           != 0;
+}
+
+void
+evgEnableFakePPS(int enable)
+{
+    GPIO_WRITE(GPIO_IDX_EVG_LOCAL_PPS_CSR, enable ? EVG_LOCAL_PPS_W_ENABLE
+                                                  : EVG_LOCAL_PPS_W_DISABLE);
 }

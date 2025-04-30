@@ -69,13 +69,13 @@ main()
     mgtInit();
     epicsInit();
     tftpInit();
-    clockAdjustInit();
     ad7768Init();
     amc7823Init();
     inputCouplingInit();
     fastDataInit();
     for (;;) {
-        clockAdjustCrank();
+        clockAdjustScan();
+        mgtCrank();
         ad7768Crank();
         evgCrank();
         consoleCrank();

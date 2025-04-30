@@ -114,6 +114,7 @@ showIPMI(int device)
     int i, field;
     int offset, length;
     int index = device - IIC_FPGA_IDX_FMC1_EEPROM;
+    uint32_t quartzCompatability = GPIO_READ(GPIO_IDX_QUARTZ_COMPATABILITY);
     uint8_t sum;
     int hardwareMatches = 1;
     if (iicFPGAeepromRead(device, 0, sizeof cbuf, cbuf) != sizeof cbuf) {
@@ -188,9 +189,13 @@ showIPMI(int device)
                 serialNumber[index] = number;
                 break;
             case 3:
-                if (strncasecmp(strBuf, "v1", 2) != 0) {
+                if ((strncasecmp(strBuf, "v", 1) != 0)
+                 || ((i = strBuf[1]) < '1')
+                 || (i > '9')
+                 || ((quartzCompatability & (1 << (i - '1'))) == 0)) {
                     hardwareMatches = 0;
-                    criticalWarning("Firmware requires Quartz V1");
+                    printf("Quartz bitmap 0x%03X -- ", quartzCompatability);
+                    criticalWarning("Quartz/Firmware mismatch");
                     number = -number;
                 }
                 partNumber[index] = number;

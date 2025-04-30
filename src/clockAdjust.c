@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2022 Osprey DCS
+ * Copyright (c) 2025 Osprey DCS
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,147 +24,174 @@
 
 #include <stdio.h>
 #include "clockAdjust.h"
-#include "evg.h"
 #include "gpio.h"
-#include "systemParameters.h"
 #include "util.h"
 
-/*
- * Low pass filter time constant(seconds): (1 << FILTER_SHIFT) 
- */
-#define FILTER_SHIFT 5
+#define DAC_VALUE_CLOSE_LOOP -32768
 
 #define CSR_W_ENABLE            0x80000000
 #define CSR_W_DISABLE           0x40000000
 #define CSR_W_SET_DAC           0x20000000
-#define CSR_W_ENABLE_JITTER     0x10000000
-#define CSR_W_DISABLE_JITTER    0x08000000
+#define CSR_W_IS_OFFSET_BINARY  0x10000000
+#define CSR_W_IS_TWOS_COMPLMNT  0x8000000
 #define CSR_W_DAC_MASK          0xFFFF
 #define CSR_R_LOCKED            0x80000000
-#define CSR_R_PPS_TOGGLE        0x40000000
-#define CSR_R_PPS_ENABLED       0x20000000
-#define CSR_R_JITTER_ENABLED    0x10000000
-#define CSR_R_JITTER_ISLOW      0x8000000
+#define CSR_R_DAC_UPDATE_TOGGLE 0x40000000
+#define CSR_R_PLL_ENABLED       0x20000000
+#define CSR_R_JITTER_IS_HIGH    0x10000000
+#define CSR_R_HW_PPS_VALID      0x8000000
+#define CSR_R_HW_PPS_TOGGLE     0x4000000
+#define CSR_R_IS_OFFSET_BINARY  0x2000000
+#define CSR_R_DAC_BUSY          0x1000000
 #define CSR_R_PHASE_ERROR_MASK  0xFFFFFF
 #define CSR_R_PHASE_ERROR_SIGN  0x800000
 
-#define AUX_R_STATE_MASK        0x70000
-#define AUX_R_STATE_SHIFT       16
-#define AUX_R_DAC_MASK          0xFFFF
+#define AUX_JITTER_MASK     0xFFFF0000
+#define AUX_JITTER_SHIFT    16
+#define AUX_DAC_MASK        0xFFFF
+#define AUX_DAC_SIGN        0x8000
 
-#define HW_INTERVAL_R_PPS_VALID         0x80000000
-#define HW_INTERVAL_R_PPS_TOGGLE        0x40000000
-#define HW_INTERVAL_R_SECONDARY_VALID   0x20000000
-#define HW_INTERVAL_R_PRIMARY_VALID     0x10000000
-#define HW_INTERVAL_STATUS_MASK         0xF0000000
-#define HW_INTERVAL_IS_EVG              0x08000000
-#define HW_JITTER_R_JITTER_MASK         0x000FFFFF
+#define HW_PPS_VALID            0x80000000
+#define HW_PPS_TERTIARY_VALID   0x40000000
+#define HW_PPS_SECONDARY_VALID  0x20000000
+#define HW_PPS_PRIMARY_VALID    0x10000000
+#define HW_PPS_TOGGLE           0x8000000
+#define HW_PPS_STATUS_MASK      0xF8000000
 
-#define PPS_LATENCY_R_PPS_TOGGLE        0x40000000
-
-void
-clockAdjustInit(void)
+/*
+ * Fetch register from non-system clock domain
+ */
+static uint32_t
+stableRegister(int idx)
 {
-    GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_SET_DAC | 0);
-    microsecondSpin(100);
-    GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_ENABLE);
+    uint32_t oreg, reg;
+    int passesLeft = 10;
+    oreg = GPIO_READ(idx);
+    for (;;) {
+        reg = GPIO_READ(idx);
+        if ((reg == oreg) || (--passesLeft == 0)) {
+            return reg;
+        }
+        oreg = reg;
+    }
 }
 
+int
+clockAdjustGetPPStoggle(void)
+{
+    return (GPIO_READ(GPIO_IDX_MARBLE_VCXO_HW_PPS) & HW_PPS_TOGGLE) != 0;
+}
+
+/* 
+ * The merging of the two status registers is a relic from
+ * previous versions of the firmware.
+ * FIXME: Should DAC value readback be added as index 2?
+ */
 uint32_t
 clockAdjustFetchSysmon(int index)
 {
     switch (index) {
-    case 0: return fetchRegister(GPIO_IDX_ACQCLK_PLL_CSR);
-    case 1: return (fetchRegister(GPIO_IDX_ACQCLK_HW_INTERVAL) &
-                                                        HW_INTERVAL_STATUS_MASK)
-               | (isEVG() ? HW_INTERVAL_IS_EVG : 0)
-               | (((fetchRegister(GPIO_IDX_ACQCLK_HW_JITTER) * 5) / 8)
-                                                     & HW_JITTER_R_JITTER_MASK);
-    case 2: return fetchRegister(GPIO_IDX_PPS_LATENCY);
+    case 0: return stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_CSR);
+    case 1:
+        uint32_t auxCSR = stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_AUX);
+        uint32_t hwPPS = stableRegister(GPIO_IDX_MARBLE_VCXO_HW_PPS);
+        return (hwPPS & HW_PPS_STATUS_MASK) |
+                               ((auxCSR & AUX_JITTER_MASK) >> AUX_JITTER_SHIFT);
     }
     return 0;
 }
 
-int
-clockAdjustIsLocked(void)
+static int
+phaseError(uint32_t csr)
 {
-    return ((GPIO_READ(GPIO_IDX_ACQCLK_PLL_CSR) & CSR_R_LOCKED) != 0);
+    int phaseError;
+    phaseError = csr & CSR_R_PHASE_ERROR_MASK;
+    if (phaseError & CSR_R_PHASE_ERROR_SIGN) {
+        phaseError -= CSR_R_PHASE_ERROR_SIGN << 1;
+    }
+    return phaseError;
 }
 
 static void
 clockAdjustReport(uint32_t csr)
 {
-    uint32_t aux = fetchRegister(GPIO_IDX_ACQCLK_PLL_AUX_STATUS);
-    uint32_t hwPPS = fetchRegister(GPIO_IDX_ACQCLK_HW_INTERVAL);
-    uint32_t ppsJitter_ns = fetchRegister(GPIO_IDX_ACQCLK_HW_JITTER) * 5 / 8;
+    uint32_t aux = stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_AUX);
+    uint32_t hwPPS = stableRegister(GPIO_IDX_MARBLE_VCXO_HW_PPS);
     printf("PLL ");
-    if (csr & CSR_R_PPS_ENABLED) {
-        int phaseError;
-        phaseError = csr & CSR_R_PHASE_ERROR_MASK;
-        if (phaseError & CSR_R_PHASE_ERROR_SIGN) {
-            phaseError -= CSR_R_PHASE_ERROR_SIGN << 1;
-        }
-        printf("%slocked. State:%X Phase diff:%d",
-                                  (csr & CSR_R_LOCKED) ? "" : "un",
-                                  (aux & AUX_R_STATE_MASK) >> AUX_R_STATE_SHIFT,
-                                  phaseError);
+    if (csr & CSR_R_PLL_ENABLED) {
+        int jitter = (aux & AUX_JITTER_MASK) >> AUX_JITTER_SHIFT;
+        int i = jitter >> 2;
+        int f = ((jitter & 0x3) * 100) >> 2;
+        printf("%slocked. Phase diff:%2d Jitter:%d.%02d%s",
+                                    (csr & CSR_R_LOCKED) ? "" : "un",
+                                    phaseError(csr),
+                                    i, f,
+                                    (csr & CSR_R_JITTER_IS_HIGH) ? "(HI)" : "");
     }
     else {
         printf("disabled.");
     }
-    printf(" DAC:%d PPS ", (int16_t)(aux & AUX_R_DAC_MASK));
-    if (hwPPS & HW_INTERVAL_R_PPS_VALID) {
-        printf("Jitter:%dns HW:%d", ppsJitter_ns,
-                                              hwPPS & ~HW_INTERVAL_STATUS_MASK);
+    printf(" DAC:%d ", (int16_t)(aux & AUX_DAC_MASK));
+    if (hwPPS & HW_PPS_VALID) {
+        printf("HW:%d", hwPPS & ~HW_PPS_STATUS_MASK);
     }
     else {
-        print("Invalid");
+        printf("PPS Invalid");
     }
     printf("\n");
 }
 
 void
-clockAdjustCrank(void)
+clockAdjustScan(void)
 {
-    uint32_t csr = GPIO_READ(GPIO_IDX_ACQCLK_PLL_CSR);
-    static uint32_t ocsr, firstTime = 1;
-    if (firstTime) {
-        firstTime = 0;
-    }
-    else if (((csr ^ ocsr) & CSR_R_PPS_TOGGLE) != 0) {
-        if (debugFlags & DEBUGFLAG_ENABLE_PPS_JITTER) {
-            if (!(csr & CSR_R_JITTER_ENABLED)) {
-                GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_ENABLE_JITTER);
-            }
+    static int firstTime = 1, hwWasValid = ~0;
+
+    if (debugFlags & DEBUGFLAG_CLOCKADJUST_SHOW) {
+        uint32_t csr = stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_CSR);
+        static uint32_t ocsr;
+        if (firstTime) {
+            firstTime = 0;
         }
         else {
-            if (csr & CSR_R_JITTER_ENABLED) {
-                GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_DISABLE_JITTER);
+            uint32_t hwIsValid = csr & CSR_R_HW_PPS_VALID;
+            if (hwIsValid != hwWasValid) {
+                printf("HW PPS %svalid.\n", hwIsValid ? "" : "in");
+                hwWasValid = hwIsValid;
+            }
+            if ((csr^ocsr) & ((csr&CSR_R_PLL_ENABLED) ? CSR_R_DAC_UPDATE_TOGGLE
+                                                      : CSR_R_HW_PPS_TOGGLE)) {
+                clockAdjustReport(csr);
             }
         }
-        if (debugFlags & DEBUGFLAG_CLOCKADJUST_SHOW)  {
-            microsecondSpin(10);
-            clockAdjustReport(csr);
-        }
+        ocsr = csr;
     }
-    ocsr = csr;
+    else {
+        firstTime = 1;
+        hwWasValid = ~0;
+    }
 }
 
 void
-clockAdjustSet(int dacValue)
+clockAdjustSetDAC(int dacValue)
 {
-    if (dacValue == 0) {
-        GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_ENABLE);
+    if (dacValue == DAC_VALUE_CLOSE_LOOP) {
+        GPIO_WRITE(GPIO_IDX_MARBLE_VCXO_PLL_CSR, CSR_W_ENABLE);
     }
     else {
-        uint32_t csr = GPIO_READ(GPIO_IDX_ACQCLK_PLL_CSR);
-        if (csr & CSR_R_PPS_ENABLED) {
-            GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_DISABLE);
-            microsecondSpin(30);
+        uint32_t csr = GPIO_READ(GPIO_IDX_MARBLE_VCXO_PLL_CSR);
+        if (csr & CSR_R_PLL_ENABLED) {
+            GPIO_WRITE(GPIO_IDX_MARBLE_VCXO_PLL_CSR, CSR_W_DISABLE);
         }
-        GPIO_WRITE(GPIO_IDX_ACQCLK_PLL_CSR, CSR_W_SET_DAC |
+        GPIO_WRITE(GPIO_IDX_MARBLE_VCXO_PLL_CSR, CSR_W_SET_DAC |
                                                    (dacValue & CSR_W_DAC_MASK));
     }
+}
+
+int
+clockAdjustGetDAC(void)
+{
+    uint32_t aux = stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_AUX);
+    return (int16_t)(aux & AUX_DAC_MASK);
 }
 
 static void
@@ -176,8 +203,9 @@ ppsPresenceReport(const char *type, int present, const char *end)
 void
 clockAdjustShow(void)
 {
-    uint32_t hwPPS = fetchRegister(GPIO_IDX_ACQCLK_HW_INTERVAL);
-    ppsPresenceReport("Primary", hwPPS & HW_INTERVAL_R_PRIMARY_VALID, "  ");
-    ppsPresenceReport("Secondary", hwPPS & HW_INTERVAL_R_SECONDARY_VALID, "\n");
-    clockAdjustReport(fetchRegister(GPIO_IDX_ACQCLK_PLL_CSR));
+    uint32_t hwPPS = stableRegister(GPIO_IDX_MARBLE_VCXO_HW_PPS);
+    ppsPresenceReport("Primary", hwPPS & HW_PPS_PRIMARY_VALID, "  ");
+    ppsPresenceReport("Secondary", hwPPS & HW_PPS_SECONDARY_VALID, "  ");
+    ppsPresenceReport("Fabric", hwPPS & HW_PPS_TERTIARY_VALID, "\n");
+    clockAdjustReport(stableRegister(GPIO_IDX_MARBLE_VCXO_PLL_CSR));
 }
