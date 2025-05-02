@@ -909,6 +909,13 @@
     "data_width": 8,
     "sign": "unsigned"
   },
+  "MPS:forceTrip": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 73,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
   "MPS:invert": {
     "access": "rw",
     "addr_width": 0,
