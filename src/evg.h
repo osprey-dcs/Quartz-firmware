@@ -33,6 +33,7 @@ void evgAcqControl(int enable);
 void evgCrank(void);
 int evgIsFakePPSenabled(void);
 void evgEnableFakePPS(int enable);
+int evgStatus(void);
 
 #define isEVG() (systemParameters.ntpServer != 0)
 #endif /* _EVG_H_ */

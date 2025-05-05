@@ -32,27 +32,29 @@
 #include "mpsLocal.h"
 #include "util.h"
 
-#define CSR_MPS_OUTPUT_SEL_MASK         0x07
-#define CSR_MPS_REG_SEL_MASK            0x0F00
-#define CSR_MPS_REG_SEL_SHIFT           8
-#define CSR_MPS_INVERT_MASK             0x0FF0000
-#define CSR_MPS_INVERT_SHIFT            16
-#define CSR_MPS_WRITE_INVERT            0x1000000
+#define CSR_MPS_OUTPUT_SEL_MASK         0x0F
+#define CSR_MPS_REG_SEL_MASK            0x0F0
+#define CSR_MPS_REG_SEL_SHIFT           4
+#define CSR_MPS_R_INVERT_MASK           0xFF00
+#define CSR_MPS_R_INVERT_SHIFT          8
+#define CSR_MPS_R_FORCE_TRIP_MASK       0xFF0000
+#define CSR_MPS_R_FORCE_TRIP_SHIFT      16
+#define CSR_MPS_W_INVERT                0x1000000
+#define CSR_MPS_W_FORCE_TRIP            0x2000000
 # define CSR_REG_HIHI_BITMAP            0x0000
-# define CSR_REG_HI_BITMAP              0x0100
-# define CSR_REG_LO_BITMAP              0x0200
-# define CSR_REG_LOLO_BITMAP            0x0300
-# define CSR_REG_DISCRETE_BITMAP        0x0400
-# define CSR_REG_DISCRETE_GOOD_STATE    0x0500
-# define CSR_REG_FIRST_FAULT_HIHI       0x0600
-# define CSR_REG_FIRST_FAULT_HI         0x0700
-# define CSR_REG_FIRST_FAULT_LO         0x0800
-# define CSR_REG_FIRST_FAULT_LOLO       0x0900
-# define CSR_REG_FIRST_FAULT_DISCRETE   0x0A00
-# define CSR_REG_FIRST_FAULT_SECONDS    0x0B00
-# define CSR_REG_FIRST_FAULT_TICKS      0x0C00
-# define CSR_REG_STATUS                 0x0D00
-# define CSR_REG_INVERT_INPUTS          0x0E00
+# define CSR_REG_HI_BITMAP              0x010
+# define CSR_REG_LO_BITMAP              0x020
+# define CSR_REG_LOLO_BITMAP            0x030
+# define CSR_REG_DISCRETE_BITMAP        0x040
+# define CSR_REG_DISCRETE_GOOD_STATE    0x050
+# define CSR_REG_FIRST_FAULT_HIHI       0x060
+# define CSR_REG_FIRST_FAULT_HI         0x070
+# define CSR_REG_FIRST_FAULT_LO         0x080
+# define CSR_REG_FIRST_FAULT_LOLO       0x090
+# define CSR_REG_FIRST_FAULT_DISCRETE   0x0A0
+# define CSR_REG_FIRST_FAULT_SECONDS    0x0B0
+# define CSR_REG_FIRST_FAULT_TICKS      0x0C0
+# define CSR_REG_STATUS                 0x0D0
 
 #define STATUS_REG_TRIPPED  0x1
 #define STATUS_REG_FAULTED  0x2
@@ -156,8 +158,15 @@ mpsLocalSetDiscreteGoodState(int outputIndex, uint32_t goodState)
 void
 mpsLocalSetInvertedInputs(uint32_t map)
 {
-    CSR_WRITE(CSR_MPS_WRITE_INVERT |
-                         ((map << CSR_MPS_INVERT_SHIFT) & CSR_MPS_INVERT_MASK));
+    map &= (1 << CFG_MPS_INPUT_COUNT) - 1;
+    CSR_WRITE(CSR_MPS_W_INVERT | map);
+}
+
+void
+mpsLocalSetForceTrip(uint32_t mpsOutputs)
+{
+    mpsOutputs &= (1 << CFG_MPS_OUTPUT_COUNT) - 1;
+    CSR_WRITE(CSR_MPS_W_FORCE_TRIP | mpsOutputs);
 }
 
 uint32_t
@@ -199,7 +208,13 @@ mpsLocalGetDiscreteGoodState(int outputIndex)
 uint32_t
 mpsLocalGetInvertedInputs(void)
 {
-    return (CSR_READ() & CSR_MPS_INVERT_MASK) >> CSR_MPS_INVERT_SHIFT;
+    return (CSR_READ() & CSR_MPS_R_INVERT_MASK) >> CSR_MPS_R_INVERT_SHIFT;
+}
+
+uint32_t
+mpsLocalGetForceTrip(void)
+{
+    return (CSR_READ()&CSR_MPS_R_FORCE_TRIP_MASK) >> CSR_MPS_R_FORCE_TRIP_SHIFT;
 }
 
 uint32_t

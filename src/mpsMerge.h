@@ -31,8 +31,6 @@
 
 void mpsMergeSetRequiredLinks(uint32_t requiredLinks);
 uint32_t mpsMergeGetRequiredLinks(void);
-void mpsMergeSetForceTrip(uint32_t mpsOutputs);
-uint32_t mpsMergeGetForceTrip(void);
 uint32_t mpsMergeGetTripped(void);
 
 #endif /* _MPS_MERGE_H_ */

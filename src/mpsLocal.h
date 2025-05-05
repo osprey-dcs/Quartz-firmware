@@ -38,6 +38,7 @@ void mpsLocalSetHIHIbitmap(int outputIndex, uint32_t map);
 void mpsLocalSetDiscreteBitmap(int outputIndex, uint32_t map);
 void mpsLocalSetDiscreteGoodState(int outputIndex, uint32_t goodState);
 void mpsLocalSetInvertedInputs(uint32_t map);
+void mpsLocalSetForceTrip(uint32_t mpsOutputs);
 
 uint32_t mpsLocalGetLOLObitmap(int outputIndex);
 uint32_t mpsLocalGetLObitmap(int outputIndex);
@@ -46,6 +47,7 @@ uint32_t mpsLocalGetHIHIbitmap(int outputIndex);
 uint32_t mpsLocalGetDiscreteBitmap(int outputIndex);
 uint32_t mpsLocalGetDiscreteGoodState(int outputIndex);
 uint32_t mpsLocalGetInvertedInputs(void);
+uint32_t mpsLocalGetForceTrip(void);
 uint32_t mpsLocalGetFirstFaultLOLO(int outputIndex);
 uint32_t mpsLocalGetFirstFaultLO(int outputIndex);
 uint32_t mpsLocalGetFirstFaultHI(int outputIndex);

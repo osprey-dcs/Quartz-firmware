@@ -146,7 +146,7 @@ writeReg(int address, uint32_t value)
         }
         break;
     case REG_MPS_MERGE_REQUIRED:mpsMergeSetRequiredLinks(value);         return;
-    case REG_MPS_FORCE_TRIP:    mpsMergeSetForceTrip(value);             return;
+    case REG_MPS_FORCE_TRIP:    mpsLocalSetForceTrip(value);             return;
     case REG_MPS_INVERT_INPUTS: mpsLocalSetInvertedInputs(value);        return;
     case RANGE(REG_ACQ_CHAN_ACTIVE_BASE, CHANNEL_COUNT):
         acqSetActive(address - REG_ACQ_CHAN_ACTIVE_BASE, value);
@@ -231,7 +231,7 @@ readReg(int address)
     case REG_MPS_MERGE_TRIPPED:   return mpsMergeGetTripped();
     case REG_FAKE_PPS:            return evgIsFakePPSenabled();
     case REG_MPS_MERGE_REQUIRED:  return mpsMergeGetRequiredLinks();
-    case REG_MPS_FORCE_TRIP:      return mpsMergeGetForceTrip();
+    case REG_MPS_FORCE_TRIP:      return mpsLocalGetForceTrip();
     case REG_MPS_INVERT_INPUTS:   return mpsLocalGetInvertedInputs();
     case REG_GET_PACKET_SEQNO:    return fetchRegister(GPIO_IDX_ADC_SEQNO);
     case RANGE(REG_SYSMON_BASE, SYSMON_SIZE):

@@ -35,8 +35,6 @@
 #include "util.h"
 
 #define CSR_R_REQUIRED_MASK     0xFF
-#define CSR_R_FORCE_TRIP_MASK   0xFF00
-#define CSR_R_FORCE_TRIP_SHIFT  8
 #define CSR_R_TRIPPED_MASK      0xFF0000
 #define CSR_R_TRIPPED_SHIFT     16
 #define CSR_W_SET_FORCE_TRIP    0x2000
@@ -57,20 +55,6 @@ uint32_t
 mpsMergeGetRequiredLinks(void)
 {
     return GPIO_READ(GPIO_IDX_MPS_MERGE_CSR) & CSR_R_REQUIRED_MASK;
-}
-
-void
-mpsMergeSetForceTrip(uint32_t mpsOutputs)
-{
-    mpsOutputs &= (1 << CFG_MPS_OUTPUT_COUNT) - 1;
-    GPIO_WRITE(GPIO_IDX_MPS_MERGE_CSR, CSR_W_SET_FORCE_TRIP | mpsOutputs);
-}
-
-uint32_t
-mpsMergeGetForceTrip(void)
-{
-    return (GPIO_READ(GPIO_IDX_MPS_MERGE_CSR) & CSR_R_FORCE_TRIP_MASK)
-                                                      >> CSR_R_FORCE_TRIP_SHIFT;
 }
 
 uint32_t
