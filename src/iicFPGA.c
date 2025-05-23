@@ -22,6 +22,7 @@
  * SOFTWARE.
  */
 
+#include <stdint.h>
 #include <stdio.h>
 #include <xparameters.h>
 #include <xiic.h>
@@ -106,48 +107,57 @@ isPresent(int muxVal, int addr7)
     return 1;
 }
 
+static int
+fruCheckSum(const uint8_t* cbuf, unsigned length)
+{
+    uint8_t sum = 0;
+    for (unsigned i = 0, sum = 0 ; i < length ; i++) {
+        sum += cbuf[i];
+    }
+    return sum == 0;
+}
+
+/* Refer to IPMI Platform Managment FRU Information Storage Definition
+ * v1.0 rev. 1.3  March 24, 2015
+ */
 static void
 showIPMI(int device)
 {
     uint8_t cbuf[128];
-    char strBuf[64];
-    int i, field;
-    int offset, length;
     int index = device - IIC_FPGA_IDX_FMC1_EEPROM;
     uint32_t quartzCompatability = GPIO_READ(GPIO_IDX_QUARTZ_COMPATABILITY);
-    uint8_t sum;
-    int hardwareMatches = 1;
+    uint8_t hardwareMatches = 1;
     if (iicFPGAeepromRead(device, 0, sizeof cbuf, cbuf) != sizeof cbuf) {
         printf("WARNING -- Can't read FMC EEPROM.\n");
         return;
     }
-    for (i = 0, sum = 0 ; i < 8 ; i++) {
-        sum += cbuf[i];
-    }
-    if (sum != 0) {
-        printf("WARNING -- FMC EEPROM checksum fault.\n");
+    if (!fruCheckSum(cbuf, 8)) { // check the common header
+        printf("WARNING -- FMC EEPROM checksum mismatch\n");
         return;
     }
     if (cbuf[3] == 0) {
         printf("WARNING -- FMC EEPROM has no board information.\n");
         return;
     }
-    offset = cbuf[3] * 8;
-    if ((cbuf[offset] != 0x01)
-     || ((length = cbuf[offset+1] * 8) == 0)
-     || ((offset + length) > sizeof cbuf)) {
+    unsigned boffset = cbuf[3] * 8, blength; // offset and length of board area
+    if (boffset >= sizeof cbuf
+     || (cbuf[boffset] != 0x01) // must be version 1
+     || ((blength = cbuf[boffset+1] * 8) == 0) // board info area length
+     || ((boffset + boffset) > sizeof cbuf)
+     || !fruCheckSum(&cbuf[boffset], blength)) {
         printf("WARNING -- FMC EEPROM has bad board information.\n");
         return;
     }
-    offset += 6;    /* Skip over language and date/time */
-    for (field = 0 ; field < 4 ; field++) {
-        uint8_t type_length = cbuf[offset];
-        int fieldLength;
+    unsigned foffset = boffset + 6;    /* Skip over language and date/time */
+    for (unsigned field = 0 ; field < 4 ; field++) {
+        // type - 0xC0
+        // len  - 0x3f
+        uint8_t ftype = cbuf[foffset] & 0xC0, flength = cbuf[foffset] & 0x3F;
         const char *cp;
         int32_t number = 0;
-        if (((type_length & 0xC0) != 0xC0)
-         || (((fieldLength = (type_length & 0x3F)) + offset) > length)) {
-            printf("WARNING -- FMC EEPROM has bad board information.\n");
+        if ((ftype != 0xC0) // type must be string
+         || (foffset + flength > boffset + blength)) {
+            printf("WARNING -- FMC EEPROM has bad board field @%d.\n", foffset);
             return;
         }
         switch (field) {
@@ -157,10 +167,11 @@ showIPMI(int device)
         case 3: cp = "Part Number";         break;
         }
         printf("%15s: ", cp);
-        offset++;
-        i = 0;
-        while (fieldLength--) {
-            char c = cbuf[offset++];
+        foffset++;
+        unsigned i = 0;
+        char strBuf[64];
+        while (flength--) {
+            char c = cbuf[foffset++];
             printf("%c", c);
             if (i < 63) {
                 strBuf[i++] = c;
