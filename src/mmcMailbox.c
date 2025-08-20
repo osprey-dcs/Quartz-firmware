@@ -54,6 +54,7 @@ struct networkConfig networkConfig;
 #define MADDR_U29_TEMP      0x34
 #define MADDR_U28_TEMP      0x36
 #define MADDR_MMC_BUILD     0x3C
+#define MADDR_PAGE_4_BASE   0x40
 
 /*
  * Page 2, location 0 controls MGT4-7 routing and FMC power.
@@ -210,6 +211,7 @@ mmcMailboxFetchSysmon(int index)
     switch (index) {
     case 0: return mmcMailboxRead16(MADDR_U29_TEMP) << 16;
     case 1: return mmcMailboxRead16(MADDR_U28_TEMP) & 0xFFFF;
+    case 16-25:  return mmcMailboxRead16(MADDR_PAGE_4_BASE+(index-16)) & 0xFF;
     }
     return 0;
 }
