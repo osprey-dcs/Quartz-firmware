@@ -209,7 +209,7 @@
     "data_width": 16,
     "sign": "unsigned"
   },
-  "Marble:U27:T1": {
+  "Marble:U27:Temp1": {
     "access": "r",
     "addr_width": 0,
     "base_addr": 144,
