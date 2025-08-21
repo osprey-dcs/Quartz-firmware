@@ -195,14 +195,14 @@
     "data_width": 16,
     "sign": "unsigned"
   },
-  "Marble:U29": {
+  "Marble:U29:Temp": {
     "access": "r",
     "addr_width": 0,
     "base_addr": 132,
     "data_width": 16,
     "sign": "unsigned"
   },
-  "Marble:U28": {
+  "Marble:U28:Temp": {
     "access": "r",
     "addr_width": 0,
     "base_addr": 133,
@@ -212,21 +212,21 @@
   "Marble:U27:Temp1": {
     "access": "r",
     "addr_width": 0,
-    "base_addr": 144,
+    "base_addr": 148,
     "data_width": 8,
     "sign": "unsigned"
   },
   "Marble:U27:Tach1": {
     "access": "r",
     "addr_width": 0,
-    "base_addr": 148,
+    "base_addr": 152,
     "data_width": 8,
     "sign": "unsigned"
   },
   "Marble:U27:Fan1": {
     "access": "r",
     "addr_width": 0,
-    "base_addr": 150,
+    "base_addr": 154,
     "data_width": 8,
     "sign": "unsigned"
   },

@@ -209,9 +209,9 @@ uint32_t
 mmcMailboxFetchSysmon(int index)
 {
     switch (index) {
-    case 0:     return mmcMailboxRead16(MADDR_U29_TEMP);
-    case 1:     return mmcMailboxRead16(MADDR_U28_TEMP);
-    case 16-25: return mmcMailboxRead(MADDR_PAGE_4_BASE+(index-16));
+    case 0:         return mmcMailboxRead16(MADDR_U29_TEMP);
+    case 1:         return mmcMailboxRead16(MADDR_U28_TEMP);
+    case 16 ... 25: return mmcMailboxRead(MADDR_PAGE_4_BASE+(index-16));
     }
     return 0;
 }
