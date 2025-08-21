@@ -209,6 +209,27 @@
     "data_width": 16,
     "sign": "unsigned"
   },
+  "Marble:U27:T1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 144,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Tach1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 148,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Fan1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 150,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
   "MARBLE:FMC1:P12I": {
     "access": "r",
     "addr_width": 0,
