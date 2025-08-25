@@ -223,10 +223,24 @@
     "data_width": 8,
     "sign": "unsigned"
   },
+  "Marble:U27:Tach2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 153,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
   "Marble:U27:Fan1": {
     "access": "r",
     "addr_width": 0,
     "base_addr": 154,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Fan2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 155,
     "data_width": 8,
     "sign": "unsigned"
   },
