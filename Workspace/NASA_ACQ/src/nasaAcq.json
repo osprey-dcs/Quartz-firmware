@@ -1,0 +1,989 @@
+{
+  "FPGA:powerUp_": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 10,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "firmwareBuildDate": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 20,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "softwareBuildDate": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 21,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "calibrationOffset": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 1200,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "calibrationGain": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 1232,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "calibrationDate": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1264,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "calibrationStatus": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 25,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "calibrationWrite": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 26,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "FPGA:reboot": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 30,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "FPGA:fakePPS": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 35,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "FPGA:uptime": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 40,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:enable": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 80,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "ACQ:rate": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 81,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "AD7768:reset": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 82,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "PLL:VCXO_DAC": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 83,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "ACQ:seqno": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 85,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:LOLOlimXX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr":  1000,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "ACQ:LOlimXX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 1032,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "ACQ:HIlimXX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 1064,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "ACQ:HIHIlimXX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 1096,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "ACQ:LOLOstatus": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 90,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:LOstatus": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 91,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:HIstatus": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 92,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:HIHIstatus": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 93,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "FPGA:Temperature": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 100,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "FPGA:VccINT": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 101,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "FPGA:VccAUX": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 102,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "FPGA:VBRAM": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 103,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Marble:U29:Temp": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 132,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Marble:U28:Temp": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 133,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Temp1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 148,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Tach1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 152,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Tach2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 153,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Fan1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 154,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "Marble:U27:Fan2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 155,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MARBLE:FMC1:P12I": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 164,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "MARBLE:FMC1:P12V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 165,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "MARBLE:FMC2:P12I": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 166,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "MARBLE:FMC2:P12V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 167,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "MARBLE:P12I": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 168,
+    "data_width": 16,
+    "sign": "signed"
+  },
+  "MARBLE:P12V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 169,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:Temperature": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 170,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:Vcc": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 171,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:RxPower1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 172,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:RxPower2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 173,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:RxPower3": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 174,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP1:RxPower4": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 175,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:Temperature": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 176,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:Vcc": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 177,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:RxPower1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 178,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:RxPower2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 179,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:RxPower3": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 180,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "QSFP2:RxPower4": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 181,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:N15V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 196,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:P15V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 197,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:P5V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 198,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:P12V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 199,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:3P3V": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 200,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:2P5V1": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 201,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:2P5V2": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 202,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:P12I": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 203,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "Quartz:Temp": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 204,
+    "data_width": 16,
+    "sign": "unsigned"
+  },
+  "FMC1:SerialNumber": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 50,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "FMC1:PartNumber": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 54,
+    "data_width": 32,
+    "sign": "signed"
+  },
+  "ACQ:status": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 228,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:active": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 229,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:DCcoupled": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 230,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:clkPLL": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 260,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "PPS:status": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 261,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "PPS:latency": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 262,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "DRDY:status": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 292,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "DRDY:history": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 293,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ADC:aligns": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 294,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MGT:status": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 324,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ACQ:enable:XX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 400,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "ACQ:coupling:XX": {
+    "access": "rw",
+    "addr_width": 5,
+    "base_addr": 500,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "MPS:chkLOLO:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr":  1300,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLO:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1316,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHI:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1332,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHIHI:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1348,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkDiscrete:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1364,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:discreteGood:01": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1380,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLOLO:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr":  1396,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLO:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1412,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHI:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1428,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHIHI:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1444,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultDiscrete:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1460,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultSeconds:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1476,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultTicks:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1492,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:status:01": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1508,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLOLO:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr":  1301,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLO:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1317,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHI:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1333,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHIHI:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1349,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkDiscrete:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1365,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:discreteGood:02": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1381,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLOLO:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr":  1397,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLO:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1413,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHI:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1429,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHIHI:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1445,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultDiscrete:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1461,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultSeconds:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1477,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultTicks:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1493,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:status:02": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1509,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLOLO:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr":  1302,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLO:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1318,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHI:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1334,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHIHI:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1350,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkDiscrete:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1366,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:discreteGood:03": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1382,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLOLO:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr":  1398,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLO:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1414,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHI:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1430,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHIHI:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1446,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultDiscrete:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1462,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultSeconds:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1478,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultTicks:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1494,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:status:03": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1510,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLOLO:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr":  1303,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkLO:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1319,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHI:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1335,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkHIHI:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1351,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:chkDiscrete:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1367,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:discreteGood:04": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 1383,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLOLO:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr":  1399,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultLO:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1415,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHI:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1431,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultHIHI:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1447,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultDiscrete:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1463,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultSeconds:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1479,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:firstFaultTicks:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1495,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:status:04": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 1511,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "MPS:clear": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 70,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "MPS:tripped": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 71,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:required": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 72,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:forceTrip": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 73,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "MPS:invert": {
+    "access": "rw",
+    "addr_width": 0,
+    "base_addr": 75,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "ADC:headers": {
+    "access": "r",
+    "addr_width": 5,
+    "base_addr": 1540,
+    "data_width": 8,
+    "sign": "unsigned"
+  },
+  "ADC:statuses": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 65,
+    "data_width": 32,
+    "sign": "unsigned"
+  },
+  "ADC:WFR:start": {
+    "access": "w",
+    "addr_width": 0,
+    "base_addr": 60,
+    "data_width": 1,
+    "sign": "unsigned"
+  },
+  "ADC:WFR:busy": {
+    "access": "r",
+    "addr_width": 0,
+    "base_addr": 60,
+    "data_width": 1,
+    "sign": "unsigned"
+  }
+}
